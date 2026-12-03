@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTypewriter } from './hooks/useTypewriter';
 import { skills, skillGroups, certifications, experience, projects, contactLinks, education, tech } from './data/portfolioData';
 
-const roles = ['AI Enthusiast', 'Data Scientist', 'AI/ML Engineer', 'Blockchain Explorer'];
+const roles = ['Software Developer', 'Data Scientist', 'AI/ML Engineer', 'AI Enthusiast', 'IoT Builder'];
 const chapters = ['Teaching code to kids', '7,000+ records, one question', 'Sensors that talk back', 'Turning data into decisions'];
 const img = (p) => encodeURI(p);
 
@@ -55,48 +55,80 @@ function Boot({ done, onSkip }) {
   );
 }
 
-function Simulator() {
-  const [f, setF] = useState({ tenure: 6, charge: 85, contract: 'Month-to-month', support: false });
-  const [step, setStep] = useState(-1);
-  const [risk, setRisk] = useState(null);
-  const [log, setLog] = useState(['Set a customer profile, then run the pipeline.']);
-  const hops = ['Raw data', 'Cleaning', 'Features', 'Model', 'Risk score'];
-  const logs = ['Loaded customer row', 'Handled missing values, encoded categories', 'Built tenure and contract features', 'Logistic model scored the profile', 'Risk ready'];
-  const calc = () => {
-    const c = { 'Month-to-month': 1.5, 'One year': 0.1, 'Two year': -1.3 }[f.contract];
-    const z = -0.9 + c - 0.045 * f.tenure + 0.022 * (f.charge - 65) + (f.support ? -0.6 : 0.5);
-    return Math.round((100 / (1 + Math.exp(-z))));
+const wmo = (c) =>
+  c === 0 ? ['☀️', 'Clear'] : c <= 3 ? ['⛅', 'Partly cloudy'] : c <= 48 ? ['🌫️', 'Foggy'] :
+  c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Snow'] :
+  c <= 82 ? ['🌧️', 'Showers'] : ['⛈️', 'Thunderstorm'];
+
+function LiveWidget() {
+  const [now, setNow] = useState(new Date());
+  const [w, setW] = useState(null);
+  const [state, setState] = useState('idle');
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const load = () => {
+    if (!navigator.geolocation) return setState('error');
+    setState('loading');
+    navigator.geolocation.getCurrentPosition(
+      async ({ coords }) => {
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.latitude}&longitude=${coords.longitude}&current=temperature_2m,weather_code`;
+          const d = await (await fetch(url)).json();
+          setW({ t: Math.round(d.current.temperature_2m), c: d.current.weather_code });
+          setState('ok');
+        } catch {
+          setState('error');
+        }
+      },
+      () => setState('error'),
+      { timeout: 8000 }
+    );
   };
-  const run = () => {
-    if (step >= 0 && step < 4) return;
-    setRisk(null); setLog([]);
-    hops.forEach((_, i) => setTimeout(() => {
-      setStep(i); setLog((l) => [`> ${logs[i]}`, ...l].slice(0, 6));
-      if (i === 4) setRisk(calc());
-    }, i * 600));
-  };
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value });
-  const tone = risk === null ? '' : risk > 60 ? 'High risk' : risk > 35 ? 'Watch closely' : 'Likely to stay';
+  const [icon, label] = w ? wmo(w.c) : [];
   return (
-    <Reveal className="sim">
-      <div className="card ctl">
-        <span className="mono">Customer profile</span>
-        <label>Tenure <b>{f.tenure} months</b></label><input type="range" min="1" max="72" value={f.tenure} onChange={set('tenure')} />
-        <label>Monthly charge <b>${f.charge}</b></label><input type="range" min="20" max="120" value={f.charge} onChange={set('charge')} />
-        <label>Contract</label>
-        <select value={f.contract} onChange={set('contract')}><option>Month-to-month</option><option>One year</option><option>Two year</option></select>
-        <label className="chk"><input type="checkbox" checked={f.support} onChange={set('support')} /> Has tech support</label>
-        <button className="btn p run" onClick={run}>Run pipeline</button>
+    <div className="live mono">
+      <span>🕒 {now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+      <span>
+        {state === 'ok' ? `${icon} ${w.t}°C · ${label}` :
+         state === 'loading' ? 'Checking weather...' :
+         state === 'error' ? 'Weather unavailable' :
+         <button onClick={load}>Show my weather</button>}
+      </span>
+    </div>
+  );
+}
+
+function Simulator() {
+  const [st, setSt] = useState('idle');
+  const [ms, setMs] = useState(null);
+  const [best, setBest] = useState(null);
+  const t0 = useRef(0);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const click = () => {
+    if (st === 'idle' || st === 'done' || st === 'early') {
+      setSt('wait');
+      timer.current = setTimeout(() => { t0.current = performance.now(); setSt('go'); }, 1200 + Math.random() * 2800);
+    } else if (st === 'wait') {
+      clearTimeout(timer.current); setSt('early');
+    } else if (st === 'go') {
+      const r = Math.round(performance.now() - t0.current);
+      setMs(r); setBest((b) => (b === null ? r : Math.min(b, r))); setSt('done');
+    }
+  };
+  const rank = ms === null ? '' : ms < 200 ? 'Lightning fast ⚡' : ms < 250 ? 'Faster than average' : ms < 320 ? 'Average human' : 'Time for a coffee ☕';
+  const msg = { idle: 'Click to start', wait: 'Wait for green...', go: 'CLICK NOW!', early: 'Too early! Click to retry', done: `${ms} ms · click to retry` }[st];
+  return (
+    <Reveal className="card rt">
+      <button className={`pad ${st}`} onClick={click}>{msg}</button>
+      <div className="rtinfo">
+        <span className="mono">Last: {ms ?? '--'} ms</span>
+        <span className="mono">Best: {best ?? '--'} ms</span>
+        <span className="mono">{rank}</span>
       </div>
-      <div className="card">
-        <span className="mono">Pipeline</span>
-        <div className="hops">{hops.map((h, i) => <span key={h} className={`hop ${i <= step ? 'on' : ''}`}>{h}</span>)}</div>
-        <div className="meter" style={{ '--r': (risk ?? 0) + '%' }}><i /></div>
-        <div className="score">{risk === null ? '--' : risk + '%'}</div>
-        <span className="mono">{tone || 'Churn risk'}</span>
-        <div className="log">{log.map((l, i) => <div key={l + i}>{l}</div>)}</div>
-        <p className="mono" style={{ marginTop: 10 }}>Simulated with illustrative weights, not my trained model.</p>
-      </div>
+      <p className="mono">The average human reaction time is around 250 ms. How fast are you?</p>
     </Reveal>
   );
 }
@@ -106,7 +138,7 @@ export default function App() {
   const [scrolled, setScrolled] = useState(false);
   const rail = useRef(null);
   const role = useTypewriter(roles);
-  const api = `{\n  "name": "Fabiano Salmaen Intama",\n  "major": "Computer Science",\n  "focus": ["Data", "AI/ML"],\n  "school": "Binus University",\n  "status": "open to work"\n}`;
+  const api = `{\n  "name": "Fabiano Salmaen Intama",\n  "major": "Computer Science",\n  "focus": ["Data", "AI/ML", "Software"],\n  "school": "Binus University",\n  "status": "open to work"\n}`;
   const [typed, setTyped] = useState('');
 
   useEffect(() => {
@@ -143,7 +175,7 @@ export default function App() {
   }, []);
 
   const months = 12;
-  const nav = ['home', 'about', 'experience', 'work', 'simulator', 'skills', 'certifications', 'contact'];
+  const nav = ['home', 'about', 'experience', 'work', 'skills', 'certifications', 'game', 'contact'];
   const doneCode = typed.split('\n');
 
   return (
@@ -164,11 +196,12 @@ export default function App() {
               <span className="pill mono"><i className="dot" /> Open to new opportunities</span>
               {ready && <h1><span><i>Fabiano</i></span><span><i>Salmaen</i></span><span><i>Intama</i></span></h1>}
               <p className="role">{role}<span className="cur" /></p>
-              <p className="lead">I turn raw data into decisions: churn models, IoT sensors and tools that help students team up.</p>
+              <p className="lead">Computer Science background with hands-on experience in software development, data analysis and IoT, building practical solutions from idea to deployment.</p>
               <div className="btns">
                 <a className="btn p" href="#work">View my projects</a>
                 <a className="btn" href="#contact">Get in touch</a>
               </div>
+              <LiveWidget />
             </div>
             <div className="code" aria-hidden="true">
               <span className="h">GET /v1/fabiano → 200 OK</span>
@@ -182,19 +215,19 @@ export default function App() {
 
         <section id="about">
           <div className="wrap about">
-            <Reveal className="photo"><span className="scan" /><img src={img('/images/ProfPic.jpeg')} alt="Fabiano Salmaen Intama" /></Reveal>
+            <Reveal className="photo"><span className="scan" /><img src={img('/images/ProfPic.jpg')} alt="Fabiano Salmaen Intama" /></Reveal>
             <Reveal>
               <span className="mono">About</span>
-              <h2>Where data meets AI.</h2>
-              <p>Data and AI are where my curiosity keeps landing: finding the pattern inside the noise, then turning it into something people can act on. I build analytical pipelines and machine learning models to solve real problems, and I learn best by shipping, whether that means predicting customer churn or teaching a classroom to code.</p>
+              <h2>Building things that work.</h2>
+              <p>Software, data and hardware all meet in what I build: from REST APIs with Node.js and PostgreSQL, to machine learning analysis, to IoT devices built on ESP32. I like taking a problem from idea to a working solution, and I keep learning by shipping real projects. Having taught coding to over 120 students, I'm also comfortable explaining technical ideas clearly.</p>
               <p style={{ marginTop: 14 }}>{education.degree} at {education.school}, {education.focus}. {education.period}.</p>
             </Reveal>
           </div>
           <div className="wrap">
             <Reveal className="stats">
-              <div><Count to={7000} suffix="+" /><span className="mono">customer records analysed</span></div>
+              <div><Count to={120} suffix="+" /><span className="mono">Student Taught</span></div>
               <div><Count to={1} /><span className="mono">IEEE Published Paper</span></div>
-              <div><Count to={skills.length} /><span className="mono">core skills</span></div>
+              <div><Count to={skillGroups.filter((g) => g.title !== 'Languages').reduce((n, g) => n + g.items.length, 0)} /><span className="mono">core skills</span></div>
               <div><Count to={months} /><span className="mono">months teaching code</span></div>
             </Reveal>
           </div>
@@ -232,13 +265,6 @@ export default function App() {
           </div>
         </section>
 
-        <section id="simulator">
-          <div className="wrap">
-            <Reveal><span className="mono">Simulator</span><h2>Predict a churn, step by step</h2><p className="lead">The idea behind my churn project, made playable. Change a customer and watch it move through the pipeline.</p></Reveal>
-            <Simulator />
-          </div>
-        </section>
-
         <section id="skills">
           <div className="wrap">
             <Reveal><span className="mono">Skills</span><h2>What I bring</h2></Reveal>
@@ -266,11 +292,18 @@ export default function App() {
           </div>
         </section>
 
+        <section id="simulator">
+          <div className="wrap">
+            <Reveal><span className="mono">Game</span><h2>Think you're fast?</h2><p className="lead">Test your reaction time. Wait for the box to turn green, then click as fast as you can.</p></Reveal>
+            <Simulator />
+          </div>
+        </section>
+
         <section id="contact">
           <div className="wrap">
             <Reveal>
               <span className="mono">Contact</span>
-              <p className="big">Let's build something with data.</p>
+              <p className="big">Let's build something together.</p>
               <p className="lead" style={{ marginTop: 18 }}>I'm always open to discussing new projects, creative ideas, or opportunities to be part of an ambitious vision.</p>
               <div className="links">{contactLinks.map((l) => <a key={l.label} href={l.url} target={l.url.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{l.label}</a>)}</div>
             </Reveal>

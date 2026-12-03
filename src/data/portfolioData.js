@@ -1,6 +1,9 @@
 export const skillGroups = [
-  { title: 'Technical Skills', items: ['Python', 'PostgreSQL', 'MySQL', 'Power-BI', 'Tableau', 'Ms Office', 'Machine Learning', 'IoT', 'Linux', 'Statistical Analysis', 'Artificial Inteligence', 'React JS'] },
-  { title: 'Soft Skills', items: ['Communication', 'Teaching & Mentoring', 'Collaboration', 'Problem Solving'] },
+  { title: 'Programming', items: ['Python', 'SQL', 'Javascript', 'R'] },
+  { title: 'Tools / Framework', items: ['Node.js', 'PostgreSQL', 'React', 'REST APIs', 'Django'] },
+  { title: 'Engineering', items: ['Docker', 'Gitlab', 'CI/CD', 'Agile/Scrum'] },
+  { title: 'Visualization', items: ['Tableau', 'Microsoft Power BI'] },
+  { title: 'IoT', items: ['ESP32', 'Arduino(C++)', 'Blynk IoT Platform'] },
   { title: 'Languages', items: ['Indonesian (Native)', 'English (Professional Working Proficiency)', 'Arabic (Limited Working Proficiency)'] },
 ];
 export const skills = skillGroups[0].items;
@@ -11,13 +14,24 @@ export const experience = [
     company: 'PT Generasi Kode Cerdas (KodeKiddo)',
     period: 'Feb 2025 - Feb 2026',
     points: [
-      'Taught coding and STEM concepts to students using interactive and project-based learning approaches to enhance logical thinking and creativity',
-      'Collaborated with fellow instructors to develop engaging lesson plans and ensure an effective and enjoyable learning experience for students.',
+      'Delivered project-based coding and STEM curriculum to 120+ students across 5 classes, teaching Python / Scratch / JavaScript / HTML & CSS fundamentals such as variables, loops, conditionals, functions, and debugging, with 85% of students completing a final project.',
+      'Collaborated with 6 fellow instructors to design and refine lesson plans, assessments, and project briefs, and incorporated feedback from each cohort to improve the clarity and engagement of the learning materials.',
+      'Guided students through the full build cycle of small programs and games, from problem decomposition and algorithm design to testing and debugging, strengthening their logical thinking and problem-solving skills.',
     ],
   },
 ];
 
 export const projects = [
+  {
+    title: 'RNA-seq Data Analysis - Molecular Subtype Discovery in Lung Adenocarcinoma',
+    description:
+      'Developed a reproducible RNA-seq analysis workflow for TCGA lung adenocarcinoma (LUAD) data, covering 500+ primary tumor samples and approximately 60,000 gene features.',
+    image: '/images/RNADataAnalyst.jpeg',
+    links: [
+      { label: 'Source Code', url: 'https://github.com/hugozxcc/luad-clustering' },
+      { label: 'Reserach Paper', url: 'https://drive.google.com/drive/folders/1tBHVRFtbu3xQKs5rFvja7e4149MqrTQj?usp=sharing' },
+    ],
+  },
   {
     title: 'CUSTOMER CHURN PREDICTION SYSTEM',
     description:
@@ -60,10 +74,12 @@ export const education = {
   period: 'Graduating December 2026',
 };
 
-export const tech = ['Python', 'SQL', 'Power BI', 'Machine Learning', 'Streamlit', 'ESP32', 'C++', 'React', 'Blockchain', 'Statistics'];
+export const tech = ['Python', 'SQL', 'Power BI', 'Machine Learning', 'ESP32', 'C++', 'React', 'Statistics', 'Node.js', 'PostgreSQL'];
 
 export const certifications = [
   { title: 'Bootcamp Data Analytics', issuer: 'RevoU', year: '2023', url: 'https://drive.google.com/file/d/1Pg6tP9YaVtfB7Le03hNo0cP-dTlYb1Om/view' },
+  { title: 'Guide to Learn R with AI', issuer: 'DQLab', year: '2024', url: 'https://drive.google.com/file/d/1xjOOYxHqgOceVfQf8kb1cWQDD9PRaY0L/view?usp=sharing'},
   { title: 'Data Analytics Workshop: Tableau, KNIME, and Python', issuer: 'Patria&Co', year: '2024', url: 'https://drive.google.com/file/d/1WF1hW8AnGh-XxcWIePms7PEc2cpJOtVL/view?usp=sharing' },
   { title: 'SQL Course: Learn SQL from Beginner to Advanced', issuer: 'Udemy', year: '2026', url: 'https://www.udemy.com/certificate/UC-837813e0-d080-46cd-bcc6-28bb73f4f20e/'},
+  
 ];
